@@ -50,6 +50,7 @@ Bottom level categories:
 - Cache capabilities for Vulkan surfaces whose extent follows the swapchain.
 - Add `wgpu_hal::vulkan::set_present_damage` for incremental presentation hints.
 - Restrict Naga SPIR-V composite layout decorations to memory-interface types.
+- Use the imported queue family's supported shader stages when building buffer, texture, and acceleration structure barriers for raw Vulkan devices. By @ruihe774 in [#9594](https://github.com/gfx-rs/wgpu/pull/9594).
 
 ## v30.0.2 (2026-11-12)
 

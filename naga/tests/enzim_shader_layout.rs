@@ -1,4 +1,3 @@
-// enzUI regression imported from the framework shader-layout suite.
 #![cfg(all(feature = "wgsl-in", feature = "spv-out"))]
 
 use hashbrown::{HashMap, HashSet};

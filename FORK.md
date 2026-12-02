@@ -7,15 +7,9 @@
   `v30.0.2` release tag merged in; upstream commits keep their history.
 - Repository: [enz1m/enzim-wgpu](https://github.com/enz1m/enzim-wgpu).
 - Development branch: `enzim`.
-- Fork author/committer: Bernard (`enz1m`).
 - License: MIT OR Apache-2.0, including enzUI modifications.
 - Original upstream README: [README.upstream.md](README.upstream.md).
 
-The `enzim` branch starts at the exact upstream commit recorded in the nine
-crate archives consumed by enzUI. Upstream ancestry is retained unchanged.
-Each fork patch is recorded in an independent, signed commit.
-Upstream releases are merged in (most recently `v30.0.2`), never rebased,
-so published history is not rewritten.
 
 ## Imported changes
 
@@ -31,8 +25,7 @@ buffers that are still recording are reset explicitly before reuse.
 `wgpu-hal/src/vulkan/swapchain/native.rs` caches capabilities for an adapter
 while the surface reports no fixed current extent, as on Wayland. Fixed-extent
 surfaces continue querying on configuration. The cache does not track later
-format changes reported through compositor dmabuf feedback. That limitation
-needs review before treating this policy as generally upstreamable.
+format changes reported through compositor dmabuf feedback.
 
 ### Incremental present
 
@@ -58,25 +51,10 @@ into separate SPIR-V types by this patch.
 
 `wgpu-core/src/command/render.rs` begins the internal "Pre Pass" command
 buffer only when a render pass needs barriers, discard fixups, query resets
-or indirect-draw validation. Beginning a command buffer zeroes about 60 KB of
-state on Mesa ANV, so a frame's first pass usually skips that cost.
+or indirect-draw validation. This avoids recording-state allocation on drivers
+that allocate it when a command buffer begins.
 
-## Import audit
-
-All nine original crates.io archives were downloaded and SHA-256 checked
-against the enzUI provenance ledger before import. The complete vendored
-files were compared to those archives. The differences were seven Rust files
-and sibling dependency paths in eight generated Cargo manifests; no extra
-source files were present. The seven Rust files were transferred to their
-original upstream locations, with a modification notice added to each file.
-The existing framework shader-layout regression was also adapted into
-`naga/tests/enzim_shader_layout.rs` so it can run in this standalone repository.
-
-The upstream Cargo workspace already supplies sibling paths, so generated
-archive manifests were not copied over the upstream manifests. This retains
-the complete workspace, including examples, tests, and unpublished tooling.
-`wgpu-types` is unchanged upstream source in this workspace; enzUI's vendored
-snapshot previously used the registry release of that same package.
+## Original source archives
 
 | Archive (29.0.4) | SHA-256 |
 | --- | --- |
@@ -101,6 +79,4 @@ Naga stack. Consumers must explicitly update their dependency pins to adopt a ne
 ## Distribution and validation
 
 This fork is distributed from Git and is not published to crates.io.
-Verification performed for this import is recorded in
-[VALIDATION.md](VALIDATION.md). Historical runtime measurements from the enzUI
-ledger were not rerun as part of repository preparation.
+See [validation commands](VALIDATION.md) for native Vulkan and shader checks.

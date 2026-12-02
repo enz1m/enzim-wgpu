@@ -2726,8 +2726,7 @@ pub(super) fn encode_render_pass(
     {
         tracker.buffers.set_from_usage_scope(&scope.buffers);
         tracker.textures.set_from_usage_scope(&scope.textures);
-        // Beginning a command buffer is costly on some drivers, so a pass that
-        // needs no barriers gets no transit command buffer.
+        // Some Vulkan drivers allocate and clear recording state when a command buffer begins.
         if tracker.buffers.has_pending_transitions() || tracker.textures.has_pending_transitions() {
             let transit = encoder
                 .open_pass(hal_label(

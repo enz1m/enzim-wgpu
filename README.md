@@ -53,10 +53,8 @@ For a direct Rust dependency, use the repository URL and pin a full commit:
 wgpu = { git = "https://github.com/enz1m/enzim-wgpu.git", rev = "<full commit SHA>", default-features = false, features = ["std", "vulkan", "wgsl"] }
 ```
 
-Replace `<full commit SHA>` with the commit you reviewed. Existing renderers
-that already depend on wgpu must use the same fork throughout their dependency
-graph. A direct dependency alone does not replace their registry dependencies.
-Using this fork requires updating the dependency graph of the application being built.
+Use a full commit SHA. Renderers that depend on wgpu must resolve the same fork
+throughout the application's dependency graph.
 
 ## Development
 
@@ -65,7 +63,7 @@ The upstream toolchain is Rust 1.93. For checks using an already installed
 
 Report fork-specific problems in this repository. For upstream documentation,
 examples, and architecture, see the [upstream README](README.upstream.md).
-Consult [FORK.md](FORK.md) before updating or rebasing the fork.
+Consult [FORK.md](FORK.md) before updating the fork.
 
 ## License and attribution
 

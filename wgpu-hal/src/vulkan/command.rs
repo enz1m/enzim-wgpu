@@ -181,8 +181,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
         self.temp.clear();
         self.free
             .extend(cmd_bufs.into_iter().map(|cmd_buf| cmd_buf.raw));
-        // enzUI: a discarded buffer is still recording, which
-        // `vkBeginCommandBuffer` may not reset implicitly.
+        // Vulkan requires an explicit reset for a discarded buffer still recording.
         for &raw in &self.discarded {
             let _ = unsafe {
                 self.device
@@ -195,13 +194,6 @@ impl crate::CommandEncoder for super::CommandEncoder {
         for (_, framebuffer) in self.framebuffers.drain() {
             unsafe { self.device.raw.destroy_framebuffer(framebuffer, None) };
         }
-        // enzUI: no `vkResetCommandPool`. Resetting the pool resets every
-        // buffer it ever allocated (at least `ALLOCATION_GRANULARITY`), and
-        // Mesa's ANV pays for each, while an encoder records two or three.
-        // The pool is created with `RESET_COMMAND_BUFFER`, so
-        // `vkBeginCommandBuffer` resets a buffer implicitly when
-        // `begin_encoding` reuses it; buffers reach `free` only after their
-        // submission completed, so none is pending.
     }
 
     unsafe fn transition_buffers<'a, T>(&mut self, barriers: T)

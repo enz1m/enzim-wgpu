@@ -23,11 +23,7 @@ pub(crate) struct NativeSurface {
     raw: vk::SurfaceKHR,
     functor: khr::surface::Instance,
     instance: Arc<InstanceShared>,
-    /// enzUI: the capabilities last read for an adapter, kept while the
-    /// surface's extent follows its swapchain (Wayland). Each query costs
-    /// Mesa's Wayland WSI a round trip to the compositor per call, and wgpu
-    /// asks on every configure, so a window resizing each frame waited on
-    /// the compositor nine times a frame.
+    // Cache swapchain-controlled capabilities to avoid synchronous Wayland round trips.
     capabilities: Mutex<Option<(vk::PhysicalDevice, crate::SurfaceCapabilities)>>,
     wayland: bool,
     preserve_contents: AtomicBool,
@@ -90,7 +86,7 @@ impl Surface for NativeSurface {
             }
         }
         let capabilities = self.query_capabilities(adapter)?;
-        // An extent the window gives (X11, Windows) changes as it resizes.
+        // Fixed extents can change between queries as the window resizes.
         *self.capabilities.lock() = capabilities
             .current_extent
             .is_none()
@@ -723,9 +719,6 @@ impl Swapchain for NativeSwapchain {
             vk_info
         };
 
-        // enzUI: what changed since the last present, when the device can
-        // say so. An empty list still names one pixel: an empty region would
-        // read as the whole image.
         let damage = super::take_present_damage().filter(|_| {
             let known = texture
                 .texture
@@ -737,6 +730,7 @@ impl Swapchain for NativeSwapchain {
                     .enabled_extensions
                     .contains(&khr::incremental_present::NAME)
         });
+        // Vulkan interprets zero rectangles as full damage.
         let rectangles: Vec<vk::RectLayerKHR> = damage
             .iter()
             .flatten()

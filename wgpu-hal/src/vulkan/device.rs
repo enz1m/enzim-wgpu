@@ -1377,8 +1377,7 @@ impl crate::Device for super::Device {
     ) -> Result<super::CommandEncoder, crate::DeviceError> {
         let vk_info = vk::CommandPoolCreateInfo::default()
             .queue_family_index(desc.queue.family_index)
-            // enzUI: buffers are reset one by one as they are begun again; see
-            // `CommandEncoder::reset_all`.
+            // RESET_COMMAND_BUFFER permits each completed buffer to reset when reused.
             .flags(
                 vk::CommandPoolCreateFlags::TRANSIENT
                     | vk::CommandPoolCreateFlags::RESET_COMMAND_BUFFER,

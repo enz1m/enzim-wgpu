@@ -9,23 +9,19 @@ pub(super) use native::*;
 mod native;
 
 std::thread_local! {
-    /// enzUI: the rectangles the next present on this thread changed.
     static PRESENT_DAMAGE: core::cell::RefCell<Option<alloc::vec::Vec<[u32; 4]>>> =
         const { core::cell::RefCell::new(None) };
 }
 
-/// enzUI: names what the next present on this thread changed, as
-/// `[x, y, width, height]` rectangles in the image's pixels, and `None` for
-/// the whole image. The compositor is then told only those were damaged
-/// (`VK_KHR_incremental_present`), so it need not repaint, or recomposite
-/// effects over, the rest. Each image must still hold the whole frame: the
-/// rectangles only say where it differs from the frame presented before.
-/// Without the extension the hint is dropped and the whole image is damaged.
+/// Sets the changed regions for the next present on this thread.
+///
+/// Rectangles are `[x, y, width, height]` in image pixels. Pass `None` for full
+/// damage. The image must contain the full frame. Vulkan uses the hint only
+/// when incremental presentation is available.
 pub fn set_present_damage(damage: Option<alloc::vec::Vec<[u32; 4]>>) {
     PRESENT_DAMAGE.with(|slot| *slot.borrow_mut() = damage);
 }
 
-/// The damage [`set_present_damage`] left for this present, consumed.
 pub(super) fn take_present_damage() -> Option<alloc::vec::Vec<[u32; 4]>> {
     PRESENT_DAMAGE.with(|slot| slot.borrow_mut().take())
 }
